@@ -27,6 +27,7 @@
     "community-needs-research-action",
     "health-access-community-well-being",
     "think-tank-policy-innovation-lab",
+    "program",
   ]);
 
   const involvementPages = new Set([
@@ -40,13 +41,13 @@
   const activeGroup = (group) => activeIf(group.has(page));
 
   const workLinks = [
-    { href: "education-access-opportunity.html", label: "Education Access & Opportunity", id: "education-access-opportunity" },
-    { href: "ai-technology-next-generation.html", label: "AI & Technology for the Next Generation", id: "ai-technology-next-generation" },
-    { href: "career-pathways-future-readiness.html", label: "Career Pathways & Future Readiness", id: "career-pathways-future-readiness" },
-    { href: "civic-engagement-digital-citizenship.html", label: "Civic Engagement & Digital Citizenship", id: "civic-engagement-digital-citizenship" },
-    { href: "community-needs-research-action.html", label: "Community Needs Research & Action", id: "community-needs-research-action" },
-    { href: "health-access-community-well-being.html", label: "Health Access & Community Well-being", id: "health-access-community-well-being" },
-    { href: "think-tank-policy-innovation-lab.html", label: "Think Tank & Policy Innovation Lab", id: "think-tank-policy-innovation-lab" },
+    { href: "program.html?slug=education-access-opportunity", label: "Education Access & Opportunity", id: "education-access-opportunity" },
+    { href: "program.html?slug=ai-technology-next-generation", label: "AI & Technology for the Next Generation", id: "ai-technology-next-generation" },
+    { href: "program.html?slug=career-pathways-future-readiness", label: "Career Pathways & Future Readiness", id: "career-pathways-future-readiness" },
+    { href: "program.html?slug=civic-engagement-digital-citizenship", label: "Civic Engagement & Digital Citizenship", id: "civic-engagement-digital-citizenship" },
+    { href: "program.html?slug=community-needs-research-action", label: "Community Needs Research & Action", id: "community-needs-research-action" },
+    { href: "program.html?slug=health-access-community-well-being", label: "Health Access & Community Well-being", id: "health-access-community-well-being" },
+    { href: "program.html?slug=think-tank-policy-innovation-lab", label: "Think Tank & Policy Innovation Lab", id: "think-tank-policy-innovation-lab" },
   ];
 
   const aboutLinks = [

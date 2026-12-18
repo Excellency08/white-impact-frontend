@@ -1204,7 +1204,7 @@
     const cards = programs
       .map(
         (program) => {
-          const destination = program.pageUrl || `${program.slug}.html`;
+          const destination = `program.html?slug=${encodeURIComponent(program.slug || "")}`;
           const visual = program.heroImageUrl
             ? `<img src="${escapeHtml(program.heroImageUrl)}" alt="${escapeHtml(program.heroImageAlt || program.title)}" loading="lazy" />`
             : `<span class="solution-hub-icon" aria-hidden="true">${escapeHtml(program.cardIcon || "●")}</span>`;
@@ -2012,28 +2012,48 @@
     updateMeta("description", program.seoDescription || program.summary);
 
     const pageHero = document.querySelector(".page-hero");
+    if (pageHero) {
+      pageHero.classList.add("program-page-hero");
+      let status = pageHero.querySelector("[data-program-status]");
+      if (!status) {
+        status = document.createElement("p");
+        status.className = "program-status-chip";
+        status.dataset.programStatus = "";
+        const breadcrumb = pageHero.querySelector(".breadcrumb");
+        if (breadcrumb) breadcrumb.insertAdjacentElement("afterend", status);
+      }
+      status.textContent = program.statusLabel || program.status || "Programme";
+    }
     updateElementText(pageHero || document, "h1", program.title);
     updateElementText(pageHero || document, ".page-hero-lead", program.summary);
     updateElementText(pageHero || document, ".breadcrumb span", program.title);
 
     const contentSection = document.querySelector(".page-content");
     if (contentSection) {
+      contentSection.classList.add("program-overview");
       const introHeading = contentSection.querySelector(".prose h2");
       if (introHeading) {
         introHeading.textContent = program.title;
       }
 
-      const introParagraphs = contentSection.querySelectorAll(".prose > p");
       const bodyCopy =
         Array.isArray(program.bodyCopy) && program.bodyCopy.length
           ? program.bodyCopy
           : [program.description];
-
-      introParagraphs.forEach((paragraph, index) => {
-        if (bodyCopy[index]) {
-          paragraph.textContent = bodyCopy[index];
+      const prose = contentSection.querySelector(".prose");
+      if (prose) {
+        let introCopy = prose.querySelector(".program-intro-copy");
+        if (!introCopy) {
+          introCopy = document.createElement("div");
+          introCopy.className = "program-intro-copy";
+          introHeading?.insertAdjacentElement("afterend", introCopy);
         }
-      });
+        introCopy.innerHTML = bodyCopy
+          .filter(Boolean)
+          .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
+          .join("");
+        prose.querySelectorAll(":scope > p").forEach((paragraph) => paragraph.remove());
+      }
 
       const statsInline = contentSection.querySelector(".stats-inline");
       if (
@@ -2041,15 +2061,13 @@
         Array.isArray(program.heroStats) &&
         program.heroStats.length
       ) {
-        const statItems = statsInline.querySelectorAll("div");
-        statItems.forEach((item, index) => {
-          const data = program.heroStats[index];
-          if (!data) return;
-          const strong = item.querySelector("strong");
-          const span = item.querySelector("span");
-          if (strong) strong.textContent = data.value || data.label || "";
-          if (span) span.textContent = data.label || "";
-        });
+        statsInline.innerHTML = program.heroStats
+          .slice(0, 3)
+          .map((item) => `<div><strong>${escapeHtml(item.value || item.label || "")}</strong><span>${escapeHtml(item.label || "")}</span></div>`)
+          .join("");
+        statsInline.hidden = false;
+      } else if (statsInline) {
+        statsInline.hidden = true;
       }
 
       const featureList = contentSection.querySelector(".feature-list");
@@ -2076,12 +2094,17 @@
             `;
           })
           .join("");
+        featureList.hidden = false;
+      } else if (featureList) {
+        featureList.hidden = true;
       }
 
       const visual = contentSection.querySelector(".solution-visual");
       if (visual && program.heroImageUrl) {
         visual.src = program.heroImageUrl;
         visual.alt = program.heroImageAlt || program.title;
+        visual.classList.add("has-program-image");
+        visual.removeAttribute("aria-hidden");
       }
 
       const cta = contentSection.querySelector(".btn.btn-primary");
@@ -2233,12 +2256,16 @@
       "think-tank-policy-innovation-lab",
     ]);
 
-    if (!programPages.has(page)) return;
+    const programSlug = page === "program"
+      ? new URLSearchParams(window.location.search).get("slug")
+      : page;
+
+    if ((page !== "program" && !programPages.has(page)) || !programSlug) return;
 
     try {
       await window.WII_SUPABASE_READY;
       const getProgram = window.WII_SUPABASE_DATA?.getProgram;
-      const result = getProgram ? await getProgram(page) : { data: null, error: new Error("Supabase Programs read is unavailable.") };
+      const result = getProgram ? await getProgram(programSlug) : { data: null, error: new Error("Supabase Programs read is unavailable.") };
       if (!result.error && result.data) {
         applyProgramData(result.data);
       }
