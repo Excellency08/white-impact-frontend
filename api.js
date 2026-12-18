@@ -1203,31 +1203,28 @@
 
     const cards = programs
       .map(
-        (program) => `
-          <a class="solution-hub-card" href="${escapeHtml(program.pageUrl || `${program.slug}.html`)}" data-animate>
-            <div class="solution-hub-icon">${escapeHtml(program.cardIcon || "●")}</div>
-            <div>
-              <h3>${escapeHtml(program.title)}</h3>
-              <p>${escapeHtml(program.cardSummary || program.summary)}</p>
-              <span class="program-link">${escapeHtml(program.ctaLabel || "Learn more")} →</span>
-            </div>
-          </a>
-        `,
+        (program) => {
+          const destination = program.pageUrl || `${program.slug}.html`;
+          const visual = program.heroImageUrl
+            ? `<img src="${escapeHtml(program.heroImageUrl)}" alt="${escapeHtml(program.heroImageAlt || program.title)}" loading="lazy" />`
+            : `<span class="solution-hub-icon" aria-hidden="true">${escapeHtml(program.cardIcon || "●")}</span>`;
+
+          return `
+            <a class="solution-hub-card" href="${escapeHtml(destination)}" data-animate>
+              <div class="solution-hub-media">${visual}</div>
+              <div class="solution-hub-content">
+                <p class="solution-hub-eyebrow">${escapeHtml(program.statusLabel || "Programme")}</p>
+                <h3>${escapeHtml(program.title)}</h3>
+                <p>${escapeHtml(program.cardSummary || program.summary || "Learn more about this programme and how to get involved.")}</p>
+                <span class="program-link">${escapeHtml(program.ctaLabel || "Explore programme")} <span aria-hidden="true">→</span></span>
+              </div>
+            </a>
+          `;
+        },
       )
       .join("");
 
-    const supportCard = `
-      <a class="solution-hub-card solution-hub-card-support" href="partner-with-us.html" data-animate>
-        <div class="solution-hub-icon">📢</div>
-        <div>
-          <h3>Partner With Us</h3>
-          <p>Evidence-based collaboration for education, digital inclusion, and social protection.</p>
-          <span class="program-link">Explore partnerships →</span>
-        </div>
-      </a>
-    `;
-
-    grid.innerHTML = cards + supportCard;
+    grid.innerHTML = cards;
     grid
       .querySelectorAll("[data-animate]")
       .forEach((el) => el.classList.add("visible"));
@@ -1685,8 +1682,8 @@
           <div class="container">
             <div class="section-head" data-animate>
               <p class="section-kicker">Program details</p>
-              <h2>What this program includes</h2>
-              <p class="section-desc">The following elements are editable in the admin interface and reflect the current database record for this program.</p>
+              <h2>How the programme works</h2>
+              <p class="section-desc">Explore the programme's objectives, activities, the people it serves, and where it is delivered.</p>
             </div>
             <div class="program-detail-grid">
               <article class="program-detail-card" data-animate>
@@ -1725,8 +1722,8 @@
           <div class="container">
             <div class="section-head" data-animate>
               <p class="section-kicker">Timeline</p>
-              <h2>Program timeline</h2>
-              <p class="section-desc">A simple view of how the current program record is structured over time.</p>
+              <h2>Key milestones</h2>
+              <p class="section-desc">A view of the programme's milestones and progress over time.</p>
             </div>
             <div class="program-timeline-grid">
               ${program.timeline
@@ -1753,8 +1750,8 @@
           <div class="container">
             <div class="section-head" data-animate>
               <p class="section-kicker">Gallery</p>
-              <h2>Program imagery</h2>
-              <p class="section-desc">Images stored with the program record are surfaced here for the public site.</p>
+              <h2>In the community</h2>
+              <p class="section-desc">A glimpse of the people, places, and moments behind the work.</p>
             </div>
             <div class="program-gallery-grid">
               ${renderProgramGallery(program.gallery)}
