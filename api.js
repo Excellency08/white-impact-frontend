@@ -350,16 +350,16 @@
     };
   }
 
-  async function loadAdminTeamMembersFromSupabase() {
+  async function loadAdminTeamMembersFromSupabase(memberType = "member") {
     await window.WII_SUPABASE_READY;
     const getAdminTeamMembers = window.WII_SUPABASE_DATA?.getAdminTeamMembers;
     if (!getAdminTeamMembers) {
       return { success: false, message: "Supabase team read is unavailable." };
     }
 
-    const { data, error } = await getAdminTeamMembers();
+    const { data, error } = await getAdminTeamMembers(memberType);
     if (error) {
-      return { success: false, message: "Team members could not be loaded." };
+      return { success: false, message: `${memberType === "advisor" ? "Advisory members" : "Team members"} could not be loaded.` };
     }
 
     return { success: true, data: Array.isArray(data) ? data : [] };
@@ -2836,6 +2836,44 @@
     if (!panelsEl) return;
     if (panelsEl.dataset.contentAdminInitialized === "true") return;
 
+    const createPeopleConfig = (memberType, label, singular) => ({
+      label,
+      singular,
+      title: label,
+      description: `Edit ${singular} names, roles, biographies, photos, and display order.`,
+      load: () => loadAdminTeamMembersFromSupabase(memberType),
+      loadRecords: (result) => Array.isArray(result?.data)
+        ? result.data.map((row) => ({
+            id: row.id,
+            fullName: row.full_name || row.fullName || "",
+            role: row.role || "",
+            bio: row.bio || "",
+            photoUrl: row.photo_url || row.photoUrl || "",
+            displayOrder: row.display_order ?? row.displayOrder ?? 0,
+            isActive: row.is_active === undefined ? true : Boolean(row.is_active),
+            memberType,
+          }))
+        : [],
+      save: (record, payload) => {
+        const values = { ...payload, memberType };
+        return record?.id
+          ? updateTeamMemberInSupabase(record.id, values)
+          : createTeamMemberInSupabase(values);
+      },
+      itemLabel: (record) => record.fullName || singular,
+      itemMeta: (record) => record.role || label,
+      emptyLabel: `No ${label.toLowerCase()} loaded yet.`,
+      defaultRecord: { isActive: true, displayOrder: 0, memberType },
+      fields: [
+        { name: "fullName", label: "Full name", type: "text", required: true },
+        { name: "role", label: "Role", type: "text", required: true },
+        { name: "bio", label: "Bio", type: "textarea", rows: 4 },
+        { name: "photoUrl", label: "Upload photo", type: "image", accept: "image/*" },
+        { name: "displayOrder", label: "Display order", type: "number" },
+        { name: "isActive", label: "Active", type: "checkbox" },
+      ],
+    });
+
     const configs = {
       initiatives: {
         label: "Initiatives",
@@ -3633,56 +3671,8 @@
           },
         ],
       },
-      team: {
-        label: "Team",
-        singular: "team member",
-        title: "Team",
-        description:
-          "Edit leadership names, roles, bios, photos, and display ordering.",
-        load: loadAdminTeamMembersFromSupabase,
-        loadRecords: (result) =>
-          Array.isArray(result?.data)
-            ? result.data.map((row) => ({
-                id: row.id,
-                fullName: row.full_name || row.fullName || "",
-                role: row.role || "",
-                bio: row.bio || "",
-                photoUrl: row.photo_url || row.photoUrl || "",
-                displayOrder: row.display_order ?? row.displayOrder ?? 0,
-                isActive:
-                  row.is_active === undefined ? true : Boolean(row.is_active),
-              }))
-            : [],
-        save: (record, payload) =>
-          record?.id
-            ? updateTeamMemberInSupabase(record.id, payload)
-            : createTeamMemberInSupabase(payload),
-        itemLabel: (record) => record.fullName || "Team member",
-        itemMeta: (record) => record.role || "Member",
-        emptyLabel: "No team members loaded yet.",
-        defaultRecord: {
-          isActive: true,
-          displayOrder: 0,
-        },
-        fields: [
-          {
-            name: "fullName",
-            label: "Full name",
-            type: "text",
-            required: true,
-          },
-          { name: "role", label: "Role", type: "text", required: true },
-          {
-            name: "bio",
-            label: "Bio",
-            type: "textarea",
-            rows: 4,
-          },
-          { name: "photoUrl", label: "Upload photo", type: "image", accept: "image/*" },
-          { name: "displayOrder", label: "Display order", type: "number" },
-          { name: "isActive", label: "Active", type: "checkbox" },
-        ],
-      },
+      team: createPeopleConfig("member", "Team members", "team member"),
+      advisory: createPeopleConfig("advisor", "Advisory members", "advisory member"),
       volunteers: {
         label: "Volunteers",
         submissionKind: "volunteers",
@@ -5130,6 +5120,7 @@
 
           const config = configs[key];
           const current = getSelectedRecord(key) || getDefaultRecord(config);
+          const isTeamSection = ["team", "advisory"].includes(key);
           const isCmsKey = ["site-settings", "homepage", "hero", "footer", "seo", "partners", "events"].includes(
             current?.pageKey || key,
           );
@@ -5156,10 +5147,10 @@
             }
           }
 
-          const imageFields = key === "team"
+          const imageFields = isTeamSection
             ? config.fields.filter((field) => field.type === "image" || field.type === "asset")
             : [];
-          const teamPhotoField = key === "team"
+          const teamPhotoField = isTeamSection
             ? imageFields.find((field) => field.name === "photoUrl")
             : null;
           const teamPhotoFile = teamPhotoField
@@ -5178,8 +5169,8 @@
                 }
                 if (!file) continue;
 
-                if (key === "team" && field.name === "photoUrl") {
-                  // New members need an ID first; their photo is uploaded after INSERT.
+                if (isTeamSection && field.name === "photoUrl") {
+                  // New people records need an ID before photo upload.
                   if (!current?.id) continue;
                   syncPanelState(key, `Uploading ${field.label.toLowerCase()}…`);
                   const result = await uploadTeamMemberPhotoInSupabase(current.id, file);
@@ -5308,7 +5299,7 @@
               throw new Error(result.message || "Save failed.");
             }
 
-            if (key === "team" && !current?.id && teamPhotoFile && result.data?.id) {
+            if (isTeamSection && !current?.id && teamPhotoFile && result.data?.id) {
               syncPanelState(key, "Uploading team photo…");
               const upload = await uploadTeamMemberPhotoInSupabase(result.data.id, teamPhotoFile);
               if (!upload.success) {
@@ -5318,6 +5309,7 @@
               const withPhoto = await updateTeamMemberInSupabase(result.data.id, {
                 ...payload,
                 photoUrl: upload.data.publicUrl,
+                memberType: current.memberType || (key === "advisory" ? "advisor" : "member"),
               });
               if (!withPhoto.success) {
                 const cleaned = await removeTeamMemberPhotoInSupabase(upload.data.path);
@@ -5958,9 +5950,10 @@
   /* ─── Public team members — direct Supabase read ─────────────── */
   function renderPublicTeamMembers(teamGrid, members) {
     if (!teamGrid || !Array.isArray(members)) return;
+    const personLabel = teamGrid.dataset.teamType === "advisor" ? "Advisory member" : "Team member";
 
     if (!members.length) {
-      teamGrid.innerHTML = '<p class="team-grid-status">No members are currently available.</p>';
+      teamGrid.innerHTML = `<p class="team-grid-status">No ${personLabel.toLowerCase()}s are currently available.</p>`;
       return;
     }
 
@@ -5968,13 +5961,13 @@
       .map((member, index) => {
         const photoUrl = member.photo_url || member.photoUrl || "";
         const photo = photoUrl
-          ? `<img src="${escapeHtml(photoUrl.startsWith("/") ? `${API_ORIGIN}${photoUrl}` : photoUrl)}" alt="${escapeHtml(member.full_name || member.fullName || "Team member")}" loading="lazy" />`
+          ? `<img src="${escapeHtml(photoUrl.startsWith("/") ? `${API_ORIGIN}${photoUrl}` : photoUrl)}" alt="${escapeHtml(member.full_name || member.fullName || personLabel)}" loading="lazy" />`
           : "";
         return `
           <article class="team-card visible" data-animate data-team-index="${escapeHtml(member.id)}">
             <div class="team-photo team-photo-${(index % 6) + 1}" data-team-photo>${photo}</div>
             <h3>${escapeHtml(member.full_name || member.fullName || "Team member")}</h3>
-            <p class="team-role">${escapeHtml(member.role || "Team member")}</p>
+            <p class="team-role">${escapeHtml(member.role || personLabel)}</p>
             <p class="team-bio">${escapeHtml(member.bio || "")}</p>
           </article>
         `;
@@ -5985,18 +5978,19 @@
   async function loadTeamPhotos() {
     const teamGrid = document.querySelector(".team-grid");
     if (!teamGrid) return;
+    const memberType = teamGrid.dataset.teamType || "member";
 
     try {
       await window.WII_SUPABASE_READY;
       const getPublicTeamMembers = window.WII_SUPABASE_DATA?.getPublicTeamMembers;
       if (!getPublicTeamMembers) throw new Error("Supabase public team read is unavailable.");
 
-      const { data, error } = await getPublicTeamMembers();
+      const { data, error } = await getPublicTeamMembers(memberType);
       authDiagnostic(`public team read succeeded: ${Boolean(!error)}`);
       if (error || !Array.isArray(data)) throw new Error("Public team records could not be loaded.");
       renderPublicTeamMembers(teamGrid, data);
     } catch {
-      teamGrid.innerHTML = '<p class="team-grid-status">Members could not be loaded right now.</p>';
+      teamGrid.innerHTML = `<p class="team-grid-status">${memberType === "advisor" ? "Advisory members" : "Members"} could not be loaded right now.</p>`;
     }
   }
 

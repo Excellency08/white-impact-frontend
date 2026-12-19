@@ -53,6 +53,7 @@
   const aboutLinks = [
     { href: "our-story.html", label: "About Us", id: "our-story" },
     { href: "advisory-board.html", label: "Our Team", id: "advisory-board" },
+    { href: "our-advisory.html", label: "Our Advisory", id: "our-advisory" },
   ];
 
   const involvementLinks = [

@@ -614,16 +614,18 @@ function exposeAuthHelpers(client) {
       const publicUrl = client.storage.from("content-images").getPublicUrl(path).data.publicUrl;
       return { data: { path, publicUrl }, error: null };
     },
-    getPublicTeamMembers: () =>
+    getPublicTeamMembers: (memberType = "member") =>
       client
         .from("team_members")
-        .select("id, full_name, role, bio, photo_url, display_order")
+        .select("id, full_name, role, bio, photo_url, display_order, member_type")
+        .eq("member_type", memberType)
         .eq("is_active", true)
         .order("display_order", { ascending: true }),
-    getAdminTeamMembers: () =>
+    getAdminTeamMembers: (memberType = "member") =>
       client
         .from("team_members")
-        .select("id, full_name, role, bio, photo_url, display_order, is_active")
+        .select("id, full_name, role, bio, photo_url, display_order, is_active, member_type")
+        .eq("member_type", memberType)
         .order("display_order", { ascending: true })
         .order("id", { ascending: true }),
     createTeamMember: (values) =>
@@ -636,8 +638,9 @@ function exposeAuthHelpers(client) {
           photo_url: values.photoUrl || null,
           display_order: values.displayOrder,
           is_active: values.isActive,
+          member_type: values.memberType || "member",
         })
-        .select("id, full_name, role, bio, photo_url, display_order, is_active")
+        .select("id, full_name, role, bio, photo_url, display_order, is_active, member_type")
         .single(),
     uploadTeamMemberPhoto: async (memberId, file) => {
       const allowedTypes = {
@@ -679,9 +682,10 @@ function exposeAuthHelpers(client) {
           photo_url: values.photoUrl,
           display_order: values.displayOrder,
           is_active: values.isActive,
+          member_type: values.memberType || "member",
         })
         .eq("id", id)
-        .select("id, full_name, role, bio, photo_url, display_order, is_active")
+        .select("id, full_name, role, bio, photo_url, display_order, is_active, member_type")
         .maybeSingle(),
     getImpactDataset: async (admin = false) => {
       const visible = (query) => admin ? query : query.eq("is_active", true);
