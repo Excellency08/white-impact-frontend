@@ -9,7 +9,7 @@
   "use strict";
 
   // Wait for Supabase client initialization, including the CDN SDK import.
-  const SUPABASE_READY = import("./supabase-client.js")
+  const SUPABASE_READY = import("./supabase-client.js?v=20261219-advisory-create-errors")
     .then((module) => module.ready)
     .catch(() => null);
   window.WII_SUPABASE_READY = SUPABASE_READY;
@@ -331,21 +331,22 @@
   async function updateTeamMemberInSupabase(id, payload) {
     await window.WII_SUPABASE_READY;
     const updateTeamMember = window.WII_SUPABASE_DATA?.updateTeamMember;
+    const personLabel = payload?.memberType === "advisor" ? "Advisory member" : "Team member";
     if (!updateTeamMember) {
-      return { success: false, message: "Supabase team update is unavailable." };
+      return { success: false, message: `Supabase ${personLabel.toLowerCase()} updates are unavailable.` };
     }
 
     const { data, error } = await updateTeamMember(id, payload);
     if (error) {
-      return { success: false, message: "Team member update was not authorized." };
+      return { success: false, message: `${personLabel} could not be updated: ${error.message || "the database rejected the change."}` };
     }
     if (!data) {
-      return { success: false, message: "Team member was not found or cannot be updated." };
+      return { success: false, message: `${personLabel} was not found or cannot be updated.` };
     }
 
     return {
       success: true,
-      message: "Team member updated.",
+      message: `${personLabel} updated.`,
       data,
     };
   }
@@ -368,21 +369,22 @@
   async function createTeamMemberInSupabase(payload) {
     await window.WII_SUPABASE_READY;
     const createTeamMember = window.WII_SUPABASE_DATA?.createTeamMember;
+    const personLabel = payload?.memberType === "advisor" ? "Advisory member" : "Team member";
     if (!createTeamMember) {
-      return { success: false, message: "Supabase team creation is unavailable." };
+      return { success: false, message: `Supabase ${personLabel.toLowerCase()} creation is unavailable.` };
     }
 
     const { data, error } = await createTeamMember(payload);
     if (error) {
-      return { success: false, message: "Team member could not be created." };
+      return { success: false, message: `${personLabel} could not be created: ${error.message || "the database rejected the new record."}` };
     }
     if (!data) {
-      return { success: false, message: "Team member could not be created." };
+      return { success: false, message: `${personLabel} could not be created.` };
     }
 
     return {
       success: true,
-      message: "Team member created.",
+      message: `${personLabel} created.`,
       data,
     };
   }
@@ -1059,18 +1061,19 @@
     return { success: true, data: formatSupabaseReport(result.data) };
   }
 
-  async function uploadTeamMemberPhotoInSupabase(memberId, file) {
+  async function uploadTeamMemberPhotoInSupabase(memberId, file, memberType = "member") {
     await window.WII_SUPABASE_READY;
     const uploadTeamMemberPhoto = window.WII_SUPABASE_DATA?.uploadTeamMemberPhoto;
+    const personLabel = memberType === "advisor" ? "Advisory member" : "Team member";
     if (!uploadTeamMemberPhoto) {
-      return { success: false, message: "Supabase team photo upload is unavailable." };
+      return { success: false, message: `Supabase ${personLabel.toLowerCase()} photo upload is unavailable.` };
     }
 
     const { data, error } = await uploadTeamMemberPhoto(memberId, file);
     if (error || !data?.publicUrl) {
       return {
         success: false,
-        message: error?.message || "Team photo upload failed.",
+        message: error?.message || `${personLabel} photo upload failed.`,
         path: data?.path || null,
       };
     }
@@ -5173,7 +5176,7 @@
                   // New people records need an ID before photo upload.
                   if (!current?.id) continue;
                   syncPanelState(key, `Uploading ${field.label.toLowerCase()}…`);
-                  const result = await uploadTeamMemberPhotoInSupabase(current.id, file);
+                  const result = await uploadTeamMemberPhotoInSupabase(current.id, file, current.memberType || (key === "advisory" ? "advisor" : "member"));
                   if (!result.success) throw new Error(result.message);
                   teamPhotoUpload = result.data;
                   uploadedImages[field.name] = result.data.publicUrl;
@@ -5300,8 +5303,8 @@
             }
 
             if (isTeamSection && !current?.id && teamPhotoFile && result.data?.id) {
-              syncPanelState(key, "Uploading team photo…");
-              const upload = await uploadTeamMemberPhotoInSupabase(result.data.id, teamPhotoFile);
+              syncPanelState(key, `Uploading ${key === "advisory" ? "advisory member" : "team member"} photo…`);
+              const upload = await uploadTeamMemberPhotoInSupabase(result.data.id, teamPhotoFile, current.memberType || (key === "advisory" ? "advisor" : "member"));
               if (!upload.success) {
                 throw new Error(upload.message);
               }
@@ -5315,7 +5318,7 @@
                 const cleaned = await removeTeamMemberPhotoInSupabase(upload.data.path);
                 teamPhotoUpload = null;
                 throw new Error(
-                  `${withPhoto.message || "Team photo could not be linked."}${cleaned ? "" : " The uploaded file may remain in Storage."}`,
+                  `${withPhoto.message || "The profile photo could not be linked."}${cleaned ? "" : " The uploaded file may remain in Storage."}`,
                 );
               }
               result = withPhoto;
@@ -5966,7 +5969,7 @@
         return `
           <article class="team-card visible" data-animate data-team-index="${escapeHtml(member.id)}">
             <div class="team-photo team-photo-${(index % 6) + 1}" data-team-photo>${photo}</div>
-            <h3>${escapeHtml(member.full_name || member.fullName || "Team member")}</h3>
+            <h3>${escapeHtml(member.full_name || member.fullName || personLabel)}</h3>
             <p class="team-role">${escapeHtml(member.role || personLabel)}</p>
             <p class="team-bio">${escapeHtml(member.bio || "")}</p>
           </article>
