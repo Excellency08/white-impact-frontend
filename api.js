@@ -1649,7 +1649,9 @@
   }
 
   function renderProgramGallery(gallery) {
-    const items = Array.isArray(gallery) ? gallery : [];
+    const items = (Array.isArray(gallery) ? gallery : []).filter((item) =>
+      Boolean(item && (item.url || item.src)),
+    );
     if (!items.length) return "";
 
     return items
@@ -1670,147 +1672,120 @@
     }
 
     const sections = [];
+    const detailGroups = [
+      ["Objectives", program.objectives],
+      ["Activities", program.activities],
+      ["Who this serves", program.beneficiaries],
+      ["Where we work", program.locations],
+    ]
+      .filter(([, items]) => Array.isArray(items) && items.some((item) => {
+        if (typeof item === "string") return Boolean(item.trim());
+        return Boolean(item?.title || item?.label);
+      }));
+    const detailCards = detailGroups
+      .map(([title, items]) => `
+        <article class="program-detail-card" data-animate>
+          <h3>${title}</h3>
+          <ul class="program-detail-list">${renderList(items, "")}</ul>
+        </article>
+      `)
+      .join("");
 
-    if (
-      program.objectives?.length ||
-      program.activities?.length ||
-      program.beneficiaries?.length ||
-      program.locations?.length
-    ) {
+    if (detailCards) {
       sections.push(`
         <section class="section program-detail" data-program-detail>
           <div class="container">
             <div class="section-head" data-animate>
-              <p class="section-kicker">Program details</p>
+              <p class="section-kicker">Programme overview</p>
               <h2>How the programme works</h2>
-              <p class="section-desc">Explore the programme's objectives, activities, the people it serves, and where it is delivered.</p>
             </div>
-            <div class="program-detail-grid">
-              <article class="program-detail-card" data-animate>
-                <h3>Objectives</h3>
-                <ul class="program-detail-list">
-                  ${renderList(program.objectives, "No objectives added yet")}
-                </ul>
-              </article>
-              <article class="program-detail-card" data-animate>
-                <h3>Activities</h3>
-                <ul class="program-detail-list">
-                  ${renderList(program.activities, "No activities added yet")}
-                </ul>
-              </article>
-              <article class="program-detail-card" data-animate>
-                <h3>Beneficiaries</h3>
-                <ul class="program-detail-list">
-                  ${renderList(program.beneficiaries, "No beneficiary groups added yet")}
-                </ul>
-              </article>
-              <article class="program-detail-card" data-animate>
-                <h3>Locations</h3>
-                <ul class="program-detail-list">
-                  ${renderList(program.locations, "No locations added yet")}
-                </ul>
-              </article>
-            </div>
+            <div class="program-detail-grid program-detail-grid--${detailGroups.length}">${detailCards}</div>
           </div>
         </section>
       `);
     }
 
-    if (program.timeline?.length) {
+    const timeline = (Array.isArray(program.timeline) ? program.timeline : [])
+      .map((item) => normalizeProgramListItem(item))
+      .filter((item) => item.year || item.label || item.summary);
+
+    if (timeline.length) {
       sections.push(`
         <section class="section section-muted program-timeline-section">
           <div class="container">
             <div class="section-head" data-animate>
               <p class="section-kicker">Timeline</p>
               <h2>Key milestones</h2>
-              <p class="section-desc">A view of the programme's milestones and progress over time.</p>
             </div>
             <div class="program-timeline-grid">
-              ${program.timeline
-                .map((item) => {
-                  const normalized = normalizeProgramListItem(item);
-                  return `
+              ${timeline.map((normalized) => `
                     <article class="program-timeline-card" data-animate>
                       <span>${escapeHtml(normalized.year || normalized.label || "")}</span>
                       <h3>${escapeHtml(normalized.label || normalized.year || "Milestone")}</h3>
                       <p>${escapeHtml(normalized.summary || "")}</p>
                     </article>
-                  `;
-                })
-                .join("")}
+                  `).join("")}
             </div>
           </div>
         </section>
       `);
     }
 
-    if (program.gallery?.length) {
+    const gallery = (Array.isArray(program.gallery) ? program.gallery : [])
+      .filter((item) => Boolean(item && (item.url || item.src)));
+
+    if (gallery.length) {
       sections.push(`
         <section class="section program-gallery-section">
           <div class="container">
             <div class="section-head" data-animate>
               <p class="section-kicker">Gallery</p>
               <h2>In the community</h2>
-              <p class="section-desc">A glimpse of the people, places, and moments behind the work.</p>
             </div>
             <div class="program-gallery-grid">
-              ${renderProgramGallery(program.gallery)}
+              ${renderProgramGallery(gallery)}
             </div>
           </div>
         </section>
       `);
     }
 
-    if (
-      program.heroStats?.length ||
-      program.impactMetrics?.length ||
-      program.reports?.length ||
-      program.partners?.length
-    ) {
+    const resources = [
+      program.reports?.some((report) => report?.url || report?.href)
+        ? `
+          <article class="program-resource-card" data-animate>
+            <h3>Reports & resources</h3>
+            <ul class="program-resource-list">
+              ${program.reports.filter((report) => report?.url || report?.href).map((report) => {
+                const normalized = normalizeProgramListItem(report);
+                const url = normalized.url;
+                return `<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(normalized.label || "View resource")}</a><span>${escapeHtml(normalized.summary || "")}</span></li>`;
+              }).join("")}
+            </ul>
+          </article>
+        `
+        : "",
+      program.partners?.some((partner) => typeof partner === "string" ? partner.trim() : partner?.label || partner?.title)
+        ? `
+          <article class="program-resource-card" data-animate>
+            <h3>Working with</h3>
+            <div class="program-partner-tags">
+              ${program.partners.filter((partner) => typeof partner === "string" ? partner.trim() : partner?.label || partner?.title).map((partner) => `<span>${escapeHtml(typeof partner === "string" ? partner : partner.label || partner.title || "")}</span>`).join("")}
+            </div>
+          </article>
+        `
+        : "",
+    ].join("");
+
+    if (resources) {
       sections.push(`
-        <section class="section program-impact-section">
+        <section class="section program-connections-section">
           <div class="container">
-            <div class="program-impact-grid">
-              <div class="program-impact-column" data-animate>
-                <p class="section-kicker">Impact</p>
-                <h2>Current impact metrics</h2>
-                <div class="program-metric-grid">
-                  ${renderProgramMetricCards(program.impactMetrics?.length ? program.impactMetrics : program.heroStats)}
-                </div>
-              </div>
+            <div class="program-connections-head">
+              <p class="section-kicker">Further information</p>
+              <h2>Resources and collaborators</h2>
             </div>
-            <div class="program-resource-grid">
-              ${
-                program.reports?.length
-                  ? `
-                <article class="program-resource-card" data-animate>
-                  <h3>Reports</h3>
-                  <ul class="program-resource-list">
-                    ${program.reports
-                      .map((report) => {
-                        const normalized = normalizeProgramListItem(report);
-                        const url = normalized.url || "#";
-                        return `<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(normalized.label || "Report")}</a><span>${escapeHtml(normalized.summary || "")}</span></li>`;
-                      })
-                      .join("")}
-                  </ul>
-                </article>
-              `
-                  : ""
-              }
-              ${
-                program.partners?.length
-                  ? `
-                <article class="program-resource-card" data-animate>
-                  <h3>Partners</h3>
-                  <div class="program-partner-tags">
-                    ${program.partners.map((partner) => `<span>${escapeHtml(typeof partner === "string" ? partner : partner.label || partner.title || "")}</span>`).join("")}
-                  </div>
-                </article>
-              `
-                  : ""
-              }
-            </div>
+            <div class="program-resource-grid">${resources}</div>
           </div>
         </section>
       `);
@@ -2011,118 +1986,60 @@
     );
     updateMeta("description", program.seoDescription || program.summary);
 
+    const bodyCopy = (Array.isArray(program.bodyCopy) && program.bodyCopy.length
+      ? program.bodyCopy
+      : [program.description]).filter(Boolean);
+    const stats = (Array.isArray(program.heroStats) ? program.heroStats : [])
+      .filter((item) => item && (item.value || item.label))
+      .slice(0, 3);
+    const features = (Array.isArray(program.featureItems) ? program.featureItems : [])
+      .filter((item) => item && (item.title || item.label || item.summary || item.description));
+    let ctaUrl = program.ctaUrl || "work-with-us.html";
+    if ([program.pageUrl, `${program.slug}.html`, `program.html?slug=${encodeURIComponent(program.slug || "")}`].includes(ctaUrl)) {
+      ctaUrl = "work-with-us.html";
+    }
+    const ctaLabel = program.ctaLabel || "Get involved";
+    const heroVisual = program.heroImageUrl
+      ? `<img src="${escapeHtml(program.heroImageUrl)}" alt="${escapeHtml(program.heroImageAlt || program.title)}">`
+      : `<div class="programme-hero-placeholder" aria-hidden="true">${escapeHtml(program.cardIcon || "●")}</div>`;
+
     const pageHero = document.querySelector(".page-hero");
     if (pageHero) {
-      pageHero.classList.add("program-page-hero");
-      let status = pageHero.querySelector("[data-program-status]");
-      if (!status) {
-        status = document.createElement("p");
-        status.className = "program-status-chip";
-        status.dataset.programStatus = "";
-        const breadcrumb = pageHero.querySelector(".breadcrumb");
-        if (breadcrumb) breadcrumb.insertAdjacentElement("afterend", status);
-      }
-      status.textContent = program.statusLabel || program.status || "Programme";
+      pageHero.className = "programme-hero";
+      pageHero.innerHTML = `
+        <div class="container programme-hero-layout">
+          <div class="programme-hero-copy">
+            <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="solutions.html">Programmes</a><span aria-hidden="true">/</span><span>${escapeHtml(program.title)}</span></nav>
+            <p class="programme-eyebrow">White Impact programme</p>
+            <h1>${escapeHtml(program.title)}</h1>
+            <p class="programme-lead">${escapeHtml(program.summary || "Creating practical pathways for people and communities.")}</p>
+            <a class="programme-hero-cta" href="${escapeHtml(ctaUrl)}">${escapeHtml(ctaLabel)} <span aria-hidden="true">→</span></a>
+          </div>
+          <figure class="programme-hero-media">${heroVisual}</figure>
+        </div>`;
     }
-    updateElementText(pageHero || document, "h1", program.title);
-    updateElementText(pageHero || document, ".page-hero-lead", program.summary);
-    updateElementText(pageHero || document, ".breadcrumb span", program.title);
 
     const contentSection = document.querySelector(".page-content");
     if (contentSection) {
-      contentSection.classList.add("program-overview");
-      const introHeading = contentSection.querySelector(".prose h2");
-      if (introHeading) {
-        introHeading.textContent = program.title;
-      }
-
-      const bodyCopy =
-        Array.isArray(program.bodyCopy) && program.bodyCopy.length
-          ? program.bodyCopy
-          : [program.description];
-      const prose = contentSection.querySelector(".prose");
-      if (prose) {
-        let introCopy = prose.querySelector(".program-intro-copy");
-        if (!introCopy) {
-          introCopy = document.createElement("div");
-          introCopy.className = "program-intro-copy";
-          introHeading?.insertAdjacentElement("afterend", introCopy);
-        }
-        introCopy.innerHTML = bodyCopy
-          .filter(Boolean)
-          .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
-          .join("");
-        prose.querySelectorAll(":scope > p").forEach((paragraph) => paragraph.remove());
-      }
-
-      const statsInline = contentSection.querySelector(".stats-inline");
-      if (
-        statsInline &&
-        Array.isArray(program.heroStats) &&
-        program.heroStats.length
-      ) {
-        statsInline.innerHTML = program.heroStats
-          .slice(0, 3)
-          .map((item) => `<div><strong>${escapeHtml(item.value || item.label || "")}</strong><span>${escapeHtml(item.label || "")}</span></div>`)
-          .join("");
-        statsInline.hidden = false;
-      } else if (statsInline) {
-        statsInline.hidden = true;
-      }
-
-      const featureList = contentSection.querySelector(".feature-list");
-      if (
-        featureList &&
-        Array.isArray(program.featureItems) &&
-        program.featureItems.length
-      ) {
-        featureList.innerHTML = program.featureItems
-          .map((item) => {
-            const title = item.title || item.label || "";
-            const summary = item.summary || item.description || "";
-            return `
-              <div class="feature-item">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                  <path d="m9 11 3 3L22 4" />
-                </svg>
-                <div>
-                  <strong>${escapeHtml(title)}</strong>
-                  <span>${escapeHtml(summary)}</span>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
-        featureList.hidden = false;
-      } else if (featureList) {
-        featureList.hidden = true;
-      }
-
-      const visual = contentSection.querySelector(".solution-visual");
-      if (visual && program.heroImageUrl) {
-        visual.src = program.heroImageUrl;
-        visual.alt = program.heroImageAlt || program.title;
-        visual.classList.add("has-program-image");
-        visual.removeAttribute("aria-hidden");
-      }
-
-      const cta = contentSection.querySelector(".btn.btn-primary");
-      if (cta && program.ctaUrl) {
-        cta.setAttribute("href", program.ctaUrl);
-        cta.textContent = program.ctaLabel || cta.textContent;
-        if (program.ctaUrl.endsWith(".pdf")) {
-          cta.setAttribute("target", "_blank");
-          cta.setAttribute("rel", "noopener noreferrer");
-        }
-      }
-    }
-
-    const heroBadge = document.querySelector(
-      ".page-hero .breadcrumb span:last-child",
-    );
-    if (heroBadge) {
-      heroBadge.textContent = program.title;
+      const statsMarkup = stats.length
+        ? `<aside class="programme-facts" aria-label="Programme at a glance"><p>At a glance</p>${stats.map((item) => `<div><strong>${escapeHtml(item.value || item.label || "")}</strong><span>${escapeHtml(item.label || "")}</span></div>`).join("")}</aside>`
+        : "";
+      const focusMarkup = features.length
+        ? `<section class="programme-focus"><div><p class="programme-eyebrow">What we do</p><h2>Focus areas</h2></div><div class="programme-focus-list">${features.map((item, index) => `<article><span>0${index + 1}</span><div><h3>${escapeHtml(item.title || item.label || "")}</h3><p>${escapeHtml(item.summary || item.description || "")}</p></div></article>`).join("")}</div></section>`
+        : "";
+      contentSection.className = "page-content programme-overview";
+      contentSection.innerHTML = `
+        <div class="container">
+          <div class="programme-intro ${stats.length ? "has-facts" : ""}">
+            <div class="programme-intro-copy">
+              <p class="programme-eyebrow">Overview</p>
+              <h2>Programme overview</h2>
+              ${bodyCopy.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
+            </div>
+            ${statsMarkup}
+          </div>
+          ${focusMarkup}
+        </div>`;
     }
 
     renderProgramDetailSections(program);
