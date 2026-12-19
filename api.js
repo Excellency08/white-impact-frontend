@@ -2193,10 +2193,11 @@
 
   async function loadNewsContent() {
     const page = document.body.dataset.page;
-    if (page !== "news" && page !== "news-article") return;
+    const newsListing = page === "news" || page === "insights";
+    if (!newsListing && page !== "news-article") return;
 
     try {
-      if (page === "news") {
+      if (newsListing) {
         const result = await loadNewsFromSupabase(false);
         if (result.success && Array.isArray(result.data)) {
           renderNewsCards(result.data);
@@ -2376,6 +2377,7 @@
       const seoPageKeyMap = {
         home: "home",
         news: "news",
+        insights: "news",
         "news-article": "news",
         reports: "reports",
         report: "reports",

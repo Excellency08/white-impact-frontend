@@ -142,7 +142,7 @@
                 <a class="nav-link${activePage("home")}" href="index.html">Home</a>
                 ${renderLinks(aboutLinks)}
                 <a class="nav-link${activePage("solutions")}" href="solutions.html">Programmes</a>
-                <a class="nav-link${activePage("news")}" href="news.html">Insights</a>
+                <a class="nav-link${activePage("news", "insights")}" href="news.html">News</a>
                 <div class="nav-dropdown" data-dropdown>
                     <button class="nav-link nav-btn${activeGroup(involvementPages)}" type="button" data-dropdown-trigger aria-expanded="false">
                         Get Involved
@@ -168,7 +168,7 @@
                     <p class="mobile-nav-label">Main</p>
                     <a class="mobile-link${activePage("home")}" href="index.html">Home</a>
                     <a class="mobile-link${activePage("solutions")}" href="solutions.html">Programmes</a>
-                    <a class="mobile-link mobile-link-sm" href="news.html">Insights</a>
+                    <a class="mobile-link mobile-link-sm${activePage("news", "insights")}" href="news.html">News</a>
                     <a class="mobile-link mobile-link-sm" href="index.html#contact">Contact</a>
                 </div>
                 <div class="mobile-nav-section">
@@ -207,7 +207,7 @@
                     <a href="index.html">Home</a>
                     <a href="our-story.html">About Us</a>
                     <a href="solutions.html">Our Work</a>
-                    <a href="news.html">Insights</a>
+                    <a href="news.html">News</a>
                     <a href="work-with-us.html">Get Involved</a>
                     <a href="donate.html">Donate</a>
                 </div>
