@@ -26,22 +26,62 @@
   <body data-page="home">
     <div data-site-header></div>
     <main id="main">
-      <section class="hero hero-home" id="home">
+      <section
+        class="hero hero-home"
+        id="home"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Featured impact stories"
+        data-home-hero
+      >
         <div class="hero-bg" aria-hidden="true">
-          <div class="hero-pattern"></div>
+          <div class="hero-pattern">
+            <img
+              class="hero-slide is-active"
+              src="./assets/images/home-hero-1.jpeg"
+              alt=""
+              fetchpriority="high"
+            />
+            <img
+              class="hero-slide"
+              src="./assets/images/home-hero-2.jpeg"
+              alt=""
+              loading="lazy"
+            />
+            <img
+              class="hero-slide"
+              src="./assets/images/home-hero-3.jpeg"
+              alt=""
+              loading="lazy"
+            />
+            <img
+              class="hero-slide"
+              src="./assets/images/home-hero-4.jpeg"
+              alt=""
+              loading="lazy"
+            />
+            <img
+              class="hero-slide"
+              src="./assets/images/home-hero-5.jpeg"
+              alt=""
+              loading="lazy"
+            />
+          </div>
         </div>
         <div class="container hero-grid">
           <div class="hero-content" data-animate>
             <p class="kicker" data-home-hero-kicker>
               Youth-Led • Community-Centred • Impact-Driven
             </p>
-            <h1>
-              
-                Empowering Communities, Unlocking Potential, Driving Sustainable Growth.
-              
+            <h1 data-home-hero-title>
+              Empowering Communities, Unlocking Potential, Driving Sustainable
+              Growth.
             </h1>
             <p class="hero-lead" data-home-hero-lead>
-              
+              We work with underserved communities to expand access to quality
+              education, promote civic participation, create digital
+              opportunities and advance sustainable development, empowering
+              people to unlock their potential and build a better future.
             </p>
             <div class="hero-actions">
               <a
@@ -57,84 +97,63 @@
                 >Get Involved</a
               >
             </div>
+            <div class="hero-slider-controls">
+              <div
+                class="hero-slider-dots"
+                role="group"
+                aria-label="Choose a slide"
+              >
+                <button
+                  class="hero-slider-dot is-active"
+                  type="button"
+                  data-home-hero-target="0"
+                  aria-label="Show slide 1"
+                  aria-current="true"
+                ></button>
+                <button
+                  class="hero-slider-dot"
+                  type="button"
+                  data-home-hero-target="1"
+                  aria-label="Show slide 2"
+                ></button>
+                <button
+                  class="hero-slider-dot"
+                  type="button"
+                  data-home-hero-target="2"
+                  aria-label="Show slide 3"
+                ></button>
+                <button
+                  class="hero-slider-dot"
+                  type="button"
+                  data-home-hero-target="3"
+                  aria-label="Show slide 4"
+                ></button>
+                <button
+                  class="hero-slider-dot"
+                  type="button"
+                  data-home-hero-target="4"
+                  aria-label="Show slide 5"
+                ></button>
+              </div>
+            </div>
             <div class="hero-storyline" aria-label="Homepage highlights">
               <div class="hero-storyline-item">
                 <strong>2025</strong>
-                <span>Established & CAC Registered</span>
+                <span>Founded & Established</span>
               </div>
               <div class="hero-storyline-item">
                 <strong>2026</strong>
-                <span>SCUML Registered</span>
+                <span>
+                  Officially Registered with the<br />
+                  Nigerian Corporate Affairs Commission
+                </span>
               </div>
               <div class="hero-storyline-item">
                 <strong>Nigeria</strong>
-                <span>Community & Youth-Focused Initiatives</span>
-              </div>
-              <!-- <div
-                class="hero-storyline-item"
-                data-impact-stat="people_reached"
-              >
-                <strong data-impact-number>11,000+</strong>
-                <span>People Reached / Empowered</span>
-              </div>
-              <div
-                class="hero-storyline-item"
-                data-impact-stat="communities_reached"
-              >
-                <strong data-impact-number>0</strong>
-                <span>Community & Youth-Focused Initiatives</span>
-              </div>
-              <div
-                class="hero-storyline-item"
-                data-impact-stat="young_people_trained"
-              >
-                <strong data-impact-number>0</strong>
-                <span>Young people trained</span>
-              </div> -->
-            </div>
-          </div>
-          <div class="hero-visual visible" data-animate aria-hidden="true">
-            <div class="hero-card hero-card-main">
-              <div class="hero-card-img">
-                <img
-                  src="./assets/images/education  3.jpg"
-                  alt="Children learning together in a classroom"
-                  loading="lazy"
-                />
-              </div>
-              <div class="hero-card-body">
-                <span class="pill">Featured response</span>
-                <h3 data-home-featured-title>Edu4All Initiative</h3>
-                <p data-home-featured-summary>
-                  Bridging education gaps for displaced and underserved
-                  children.
-                </p>
-                <a
-                  href="education-access-opportunity.html"
-                  class="btn btn-primary btn-sm"
-                  style="margin-top: 1rem"
-                  >Learn More</a
-                >
-              </div>
-            </div>
-            <div
-              class="hero-float hero-float-1"
-              data-impact-stat="young_people_trained"
-            >
-              <span class="float-icon">📚</span>
-              <div>
-                <strong data-impact-number>1,500+</strong>
-                <span>Young people trained</span>
-              </div>
-            </div>
-            <div
-              class="hero-float hero-float-2"
-              data-impact-stat="social_engagements"
-            >
-              <span class="float-icon">🌍</span>
-              <div>
-                <strong data-impact-number>5,000+</strong>
-                <span>Social engagements</span>
+                <span>
+                  Community &amp;<br />
+                  Youth-Focused Initiatives
+                </span>
               </div>
             </div>
           </div>
@@ -198,8 +217,11 @@
                   <path d="m9 11 3 3L22 4" />
                 </svg>
                 <div>
-                  <strong>Education access</strong>
-                  <span>Humanitarian education and child protection</span>
+                  <strong>Education &amp; Youth Development</strong>
+                  <span>
+                    Quality education, learning opportunities and youth
+                    empowerment.
+                  </span>
                 </div>
               </div>
               <div class="feature-item">
@@ -215,8 +237,11 @@
                   <path d="m9 11 3 3L22 4" />
                 </svg>
                 <div>
-                  <strong>Protection</strong>
-                  <span>SRHR, safeguarding, and anti-GBV action</span>
+                  <strong>Civic Participation &amp; Leadership</strong>
+                  <span>
+                    Civic awareness, active citizenship and inclusive
+                    leadership.
+                  </span>
                 </div>
               </div>
               <div class="feature-item">
@@ -232,8 +257,11 @@
                   <path d="m9 11 3 3L22 4" />
                 </svg>
                 <div>
-                  <strong>Digital opportunity</strong>
-                  <span>AI literacy, creative work, and civic tech</span>
+                  <strong>Digital Innovation &amp; Opportunity</strong>
+                  <span>
+                    Digital skills, AI literacy and technology-driven
+                    solutions.
+                  </span>
                 </div>
               </div>
               <div class="mission-actions">
@@ -352,154 +380,6 @@
               <p>
                We work with communities to understand their needs, strengthen resilience, promote inclusion, and 
                develop practical initiatives that improve lives and create sustainable impact.
-
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section values" id="values">
-        <div class="container">
-          <div class="section-head" data-animate>
-            <p class="section-kicker">What guides us</p>
-            <h2>Our Core Values</h2>
-            <p class="section-desc">
-              Principles that shape every program, partnership, and decision we
-              make.
-            </p>
-            <p class="core-values-display">
-              Integrity • Impact • Empowerment • Innovation • Inclusion &amp; Collaboration • Sustainability &amp; Service
-            </p>
-          </div>
-          <div class="values-grid">
-            <article class="value-card" data-animate>
-              <div class="value-icon">
-                <svg
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                >
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                </svg>
-              </div>
-              <h3>Integrity</h3>
-              <p>
-                We uphold honesty, transparency, 
-                accountability, and ethical leadership in all our actions.
-              </p>
-            </article>
-            <article class="value-card" data-animate>
-              <div class="value-icon">
-                <svg
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                >
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
-              </div>
-              <h3>Impact</h3>
-              <p>
-                We are committed to creating meaningful, measurable, and lasting c
-                hange in the lives of individuals and communities.
-              </p>
-            </article>
-            <article class="value-card" data-animate>
-              <div class="value-icon">
-                <svg
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                >
-                  <path
-                    d="M9.663 17h4.673M12 3v1m6.364 1.636-.707.707M21 12h-1M4 12H3m3.343-5.657-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
-                  />
-                </svg>
-              </div>
-              <h3>Innovation</h3>
-              <p>
-                We embrace research, technology, creativity, and new ideas 
-                to develop practical solutions to emerging challenges.
-
-              </p>
-            </article>
-            <article class="value-card" data-animate>
-              <div class="value-icon">
-                <svg
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                >
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path
-                    d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
-                  />
-                </svg>
-              </div>
-              <h3>Empowerment</h3>
-              <p>
-                We equip young people and communities with knowledge, skills,
-                 opportunities, and resources to unlock their potential.
-              </p>
-            </article>
-            <article class="value-card" data-animate>
-              <div class="value-icon">
-                <svg
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                >
-                  <path
-                    d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"
-                  />
-                  <path d="M12 6v6l4 2" />
-                </svg>
-              </div>
-              <h3>Sustainability & Service</h3>
-              <p>
-                We promote solutions that deliver long-term social, economic,
-                 and environmental benefits while serving communities with compassion, responsibility, and purpose.
-
-              </p>
-            </article>
-            <article class="value-card" data-animate>
-              <div class="value-icon">
-                <svg
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                >
-                  <path
-                    d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0L12 5.34l-.77-.76a5.4 5.4 0 0 0-7.65 7.65l.77.76L12 21l7.65-7.65.77-.76a5.4 5.4 0 0 0 0-7.65z"
-                  />
-                </svg>
-              </div>
-              <h3>Inclusion & Collaboration</h3>
-              <p>
-               We promote equal opportunities and build meaningful 
-               partnerships with communities, institutions, organisations, 
-               governments, and other stakeholders.
 
               </p>
             </article>

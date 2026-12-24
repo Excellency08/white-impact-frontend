@@ -15,6 +15,81 @@
 
     /* Theme toggling removed — site uses original styles only */
 
+    /* Homepage hero carousel */
+    const homeHero = document.querySelector("[data-home-hero]");
+    if (homeHero) {
+        const slides = [...homeHero.querySelectorAll(".hero-slide")];
+        const title = homeHero.querySelector("[data-home-hero-title]");
+        const lead = homeHero.querySelector("[data-home-hero-lead]");
+        const dots = [...homeHero.querySelectorAll("[data-home-hero-target]")];
+        const slideCopy = [
+            {
+                title: "Empowering Communities, Unlocking Potential, Driving Sustainable Growth.",
+                lead: "We work with underserved communities to expand access to quality education, promote civic participation, create digital opportunities and advance sustainable development, empowering people to unlock their potential and build a better future.",
+            },
+            {
+                title: "Inspiring Young Minds, Shaping Future Career Pathways.",
+                lead: "We equip young people with knowledge, guidance and opportunities to make informed career choices, develop their potential and prepare for a brighter future.",
+            },
+            {
+                title: "Inspiring Leadership, Amplifying Voices, Driving Change.",
+                lead: "We create spaces for knowledge sharing, dialogue and learning, empowering individuals to develop their voices, strengthen leadership and contribute to meaningful community development.",
+            },
+            {
+                title: "Creating Opportunities Through Quality Education.",
+                lead: "We believe every child deserves access to quality education and the opportunity to reach their full potential. Through community-driven initiatives, we support learning, inspire young minds and help build a future where every child has the opportunity to thrive.",
+            },
+            {
+                title: "Building Stronger Communities Through Collective Action.",
+                lead: "We bring people together, build partnerships and empower individuals to drive meaningful change and sustainable community development.",
+            },
+        ];
+
+        if (slides.length !== slideCopy.length || dots.length !== slideCopy.length) {
+            console.error("Homepage hero slides, copy, and controls must have matching counts.");
+        } else {
+            let current = 0;
+            let autoplayTimer;
+
+            function showSlide(index) {
+                slides[current].classList.remove("is-active");
+                dots[current].classList.remove("is-active");
+                dots[current].removeAttribute("aria-current");
+                current = (index + slides.length) % slides.length;
+                slides[current].classList.add("is-active");
+                dots[current].classList.add("is-active");
+                dots[current].setAttribute("aria-current", "true");
+                if (title) title.textContent = slideCopy[current].title;
+                if (lead) lead.textContent = slideCopy[current].lead;
+            }
+
+            function startAutoplay() {
+                window.clearInterval(autoplayTimer);
+                if (prefersReducedMotion || document.hidden) {
+                    autoplayTimer = undefined;
+                    return;
+                }
+                autoplayTimer = window.setInterval(() => {
+                    showSlide(current + 1);
+                }, 6000);
+            }
+
+            function navigateTo(index) {
+                showSlide(index);
+                startAutoplay();
+            }
+
+            dots.forEach((dot) => {
+                dot.addEventListener("click", () => {
+                    navigateTo(Number(dot.dataset.homeHeroTarget));
+                });
+            });
+            document.addEventListener("visibilitychange", startAutoplay);
+
+            startAutoplay();
+        }
+    }
+
     /* Sticky header shadow */
     function onScroll() {
         if (header) {
