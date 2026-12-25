@@ -5731,13 +5731,15 @@
       button.textContent = "Submitting transfer…";
       status.textContent = "Recording your transfer for staff verification.";
       status.hidden = false;
+      let donationRecorded = false;
+      const donorEmail = form?.querySelector('[name="email"]')?.value || "";
 
       try {
         const result = await invokePublicEdgeFunction("donation-submit", {
           action: "confirm",
           reference,
           fullName: form?.querySelector('[name="fullName"]')?.value,
-          email: form?.querySelector('[name="email"]')?.value,
+          email: donorEmail,
           phone: form?.querySelector('[name="phone"]')?.value,
           amount: form?.querySelector('[name="amount"]')?.value,
           category: form?.querySelector('[name="category"]')?.value,
@@ -5746,12 +5748,25 @@
         if (!result.success) {
           throw new Error(result.message || "We could not record your transfer. Please try again.");
         }
+        donationRecorded = true;
+        const notification = await invokePublicEdgeFunction("donation-transfer-notify", {
+          reference,
+          email: donorEmail,
+        });
+        if (!notification.success) {
+          throw new Error(notification.message || "Our team could not be notified automatically.");
+        }
         button.textContent = "Transfer submitted for verification";
-        status.textContent = "Your transfer details were submitted. Your donation remains pending until staff verify the payment.";
+        status.textContent = notification.message;
       } catch (error) {
-        button.disabled = false;
-        button.textContent = "I've sent the transfer";
-        status.textContent = error.message || "We could not record your transfer. Please try again.";
+        if (donationRecorded) {
+          button.textContent = "Transfer recorded";
+          status.textContent = `Your transfer details were recorded, but our team could not be notified automatically. Please contact us with reference ${reference}.`;
+        } else {
+          button.disabled = false;
+          button.textContent = "I've sent the transfer";
+          status.textContent = error.message || "We could not record your transfer. Please try again.";
+        }
         showToast(status.textContent, "error");
       }
     });

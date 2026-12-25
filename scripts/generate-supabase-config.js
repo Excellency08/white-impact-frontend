@@ -2,6 +2,13 @@ const fs = require("fs");
 const path = require("path");
 
 const outputPath = path.resolve(__dirname, "..", "supabase-config.js");
+if (typeof process.loadEnvFile === "function") {
+  for (const envFile of [".env.local", ".env"]) {
+    const envPath = path.resolve(__dirname, "..", envFile);
+    if (fs.existsSync(envPath)) process.loadEnvFile(envPath);
+  }
+}
+
 const url = String(process.env.SUPABASE_URL || "").trim();
 const publishableKey = String(
   process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || "",
