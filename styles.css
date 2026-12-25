@@ -10091,6 +10091,11 @@ body[data-page="our-story"] .prose > p {
   line-height: 1.55;
 }
 
+.top-link[data-site-email-link] {
+  letter-spacing: normal;
+  text-transform: lowercase;
+}
+
 @media (max-width: 768px) {
   .homepage-community-stories-heading {
     align-items: flex-start;

@@ -2420,10 +2420,11 @@
 
         const primary = document.querySelector("[data-home-primary-cta]");
         if (primary) {
-          primary.textContent =
-            hero.primaryCta?.label || primary.textContent || "See Our Work";
-          if (hero.primaryCta?.href)
-            primary.setAttribute("href", hero.primaryCta.href);
+          primary.textContent = hero.primaryCta?.label || "See Our Work";
+          primary.setAttribute(
+            "href",
+            hero.primaryCta?.href || "solutions.html",
+          );
         }
 
         const secondary = document.querySelector("[data-home-secondary-cta]");
