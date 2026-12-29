@@ -6864,14 +6864,12 @@ body.inner-page main {
   margin-top: 2rem;
 }
 
-/* Override: set specific section and quote backgrounds to the requested pale blue */
+/* Keep the pale blue palette while giving shared surfaces a glass finish. */
 .section.values,
-blockquote,
 .testimonial-slide,
 .page-hero,
 .section.section-muted {
-  background: #e6f0ff !important;
-  background-color: #e6f0ff !important;
+  background: linear-gradient(135deg, rgba(230, 240, 255, 0.82), rgba(248, 251, 255, 0.72));
 }
 
 /* Ensure testimonial text remains readable on the new background */
@@ -6896,13 +6894,14 @@ blockquote {
   color: var(--color-white);
 }
 
-/* --- Global overrides: unified background and reduced section spacing --- */
-/* Set the entire site background to a single color */
+/* Shared glassmorphism surfaces */
 html,
 body,
 #main {
-  background: #e6f0ff !important;
-  background-color: #e6f0ff !important;
+  background:
+    radial-gradient(circle at 10% 8%, rgba(255, 255, 255, 0.9), transparent 30%),
+    radial-gradient(circle at 90% 22%, rgba(179, 217, 255, 0.48), transparent 32%),
+    linear-gradient(180deg, #eaf3ff 0%, #f7faff 55%, #eaf3ff 100%);
 }
 
 /* Reduce vertical spacing between sections site-wide (keep hero larger) */
@@ -6930,6 +6929,23 @@ body,
 .container {
   padding-top: 0 !important;
   padding-bottom: 0 !important;
+}
+
+.site-header {
+  background: rgba(255, 255, 255, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 8px 28px rgba(0, 26, 77, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.site-header.scrolled {
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.page-hero {
+  background: linear-gradient(135deg, rgba(214, 231, 255, 0.78), rgba(255, 255, 255, 0.48));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72);
 }
 
 @media (max-width: 768px) {
@@ -7595,7 +7611,7 @@ body[data-page="our-story"] .values-grid {
 
 /* Keep public cards on the system background with a quieter elevation. */
 body:not(.admin-app-page):not(.admin-login-page) {
-  --public-card-bg: var(--color-page-bg);
+  --public-card-bg: rgba(255, 255, 255, 0.62);
 }
 
 body:not(.admin-app-page):not(.admin-login-page) .value-card,
@@ -7616,7 +7632,10 @@ body:not(.admin-app-page):not(.admin-login-page) .mission-vision-card,
 body:not(.admin-app-page):not(.admin-login-page) .report-card,
 body:not(.admin-app-page):not(.admin-login-page) .hero-card-main {
   background: var(--public-card-bg);
-  box-shadow: var(--shadow-sm);
+  border-color: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 12px 32px rgba(0, 26, 77, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 body:not(.admin-app-page):not(.admin-login-page) .value-card:hover,
@@ -10153,6 +10172,137 @@ body[data-page="our-story"] .prose > p {
 .top-link[data-site-email-link] {
   letter-spacing: normal;
   text-transform: lowercase;
+}
+
+/* Featured annual report */
+body[data-page="our-story"] .report-card {
+  grid-template-columns: minmax(0, 1.05fr) minmax(18rem, 0.95fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 2rem;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 24px 60px rgba(0, 26, 77, 0.1);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+body[data-page="our-story"] .report-card::before {
+  display: none;
+}
+
+body[data-page="our-story"] .report-content {
+  padding: 0;
+}
+
+.report-eyebrow {
+  margin: 0 0 1rem;
+  color: #315b9b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+body[data-page="our-story"] .report-content h2 {
+  max-width: 15ch;
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.08;
+}
+
+body[data-page="our-story"] .report-content > p:not(.report-eyebrow) {
+  max-width: 46ch;
+  margin-bottom: 1.75rem;
+  color: #425574;
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.report-actions .btn {
+  gap: 0.75rem;
+}
+
+.report-library-link {
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.report-library-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+body[data-page="our-story"] .report-visual {
+  position: relative;
+  min-height: 22rem;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.3), transparent 38%),
+    linear-gradient(145deg, #dceaff, #c9dcfb);
+}
+
+body[data-page="our-story"] .report-mock {
+  position: relative;
+  width: 13rem;
+  height: 17rem;
+  align-items: flex-start;
+  padding: 1.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 0.75rem;
+  background: linear-gradient(155deg, #fff, #f5f8ff);
+  box-shadow: 0 24px 48px rgba(0, 26, 77, 0.2);
+  transform: rotate(2deg);
+}
+
+body[data-page="our-story"] .report-mock .report-cover-org,
+body[data-page="our-story"] .report-mock .report-cover-caption {
+  display: block;
+  color: #60728f;
+  font-size: 0.55rem;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+body[data-page="our-story"] .report-mock #preview-year {
+  margin-top: auto;
+  font-size: 3.5rem;
+  line-height: 1;
+}
+
+body[data-page="our-story"] .report-mock strong {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+}
+
+.report-cover-rule {
+  width: 100%;
+  height: 1px;
+  margin: 1.1rem 0 0.65rem;
+  background: rgba(0, 26, 77, 0.16);
+}
+
+@media (max-width: 768px) {
+  body[data-page="our-story"] .report-card {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  body[data-page="our-story"] .report-visual {
+    min-height: 19rem;
+  }
 }
 
 @media (max-width: 768px) {
