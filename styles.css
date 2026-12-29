@@ -7547,6 +7547,48 @@ body[data-page="our-story"] .mission-vision-card .btn {
   align-self: flex-start;
 }
 
+body[data-page="our-story"] .mission-vision-card--approach {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+  min-height: 0;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+body[data-page="our-story"] .mission-vision-card--approach .approach-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+}
+
+body[data-page="our-story"] .mission-vision-card--approach .approach-heading h2 {
+  max-width: 8.5em;
+  margin-bottom: 1.25rem;
+}
+
+body[data-page="our-story"] .mission-vision-card--approach .approach-heading .btn {
+  margin-top: auto;
+}
+
+body[data-page="our-story"] .mission-vision-card--approach .approach-copy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+  padding-left: clamp(1.5rem, 3vw, 2.5rem);
+  border-left: 1px solid rgba(17, 24, 39, 0.1);
+}
+
+body[data-page="our-story"] .mission-vision-card--approach .approach-copy p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.75;
+  text-align: left;
+}
+
 body[data-page="our-story"] .values-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -7599,6 +7641,23 @@ body:not(.admin-app-page):not(.admin-login-page) .challenge-card:hover {
   body[data-page="our-story"] .mission-vision-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
+  }
+
+  body[data-page="our-story"] .mission-vision-card--approach {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  body[data-page="our-story"] .mission-vision-card--approach .approach-heading h2 {
+    max-width: none;
+  }
+
+  body[data-page="our-story"] .mission-vision-card--approach .approach-copy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-left: 0;
+    border-left: 0;
   }
 
   .hero-home .hero-content h1 { font-size: clamp(2.7rem, 13vw, 4rem); }
