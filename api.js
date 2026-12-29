@@ -5515,8 +5515,11 @@
         const valueEl = node.querySelector("[data-impact-bar-value]");
         const fillEl = node.querySelector("[data-impact-bar-fill]");
 
-        if (labelEl && metric.label) {
-          labelEl.textContent = metric.label;
+        if (labelEl) {
+          labelEl.textContent =
+            metricKey === "protection_response"
+              ? "Community reaching"
+              : metric.label || "";
         }
         if (valueEl) {
           valueEl.textContent = formatImpactValue(
