@@ -10384,6 +10384,56 @@ body[data-page="our-advisory"] .team-bio {
   font-size: 0.95rem;
   line-height: 1.7;
   overflow-wrap: anywhere;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.founder-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.founder-social a {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 26, 77, 0.14);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--color-primary);
+  transition: background-color var(--transition), color var(--transition), transform var(--transition);
+}
+
+.founder-social a:hover {
+  transform: translateY(-2px);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.founder-social svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+  stroke: none;
+}
+
+.founder-social a[aria-label="Instagram"] svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.founder-social a[aria-label="Instagram"] svg circle:last-child {
+  fill: currentColor;
+  stroke: none;
+}
+
+body[data-page="our-story"] .founder-content > p:not(.section-kicker) {
+  text-align: justify;
+  hyphens: auto;
 }
 
 @media (max-width: 768px) {
