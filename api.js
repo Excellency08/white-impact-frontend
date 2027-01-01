@@ -5982,15 +5982,19 @@
     teamGrid.innerHTML = members
       .map((member, index) => {
         const photoUrl = member.photo_url || member.photoUrl || "";
+        const bio = escapeHtml(member.bio || "");
         const photo = photoUrl
           ? `<img src="${escapeHtml(photoUrl.startsWith("/") ? `${API_ORIGIN}${photoUrl}` : photoUrl)}" alt="${escapeHtml(member.full_name || member.fullName || personLabel)}" loading="lazy" />`
           : "";
+        const bioContent = teamGrid.dataset.teamType === "advisor"
+          ? (bio ? `<details class="advisor-bio"><summary>Read profile</summary><p class="team-bio">${bio}</p></details>` : "")
+          : `<p class="team-bio">${bio}</p>`;
         return `
           <article class="team-card visible" data-animate data-team-index="${escapeHtml(member.id)}">
             <div class="team-photo team-photo-${(index % 6) + 1}" data-team-photo>${photo}</div>
             <h3>${escapeHtml(member.full_name || member.fullName || personLabel)}</h3>
             <p class="team-role">${escapeHtml(member.role || personLabel)}</p>
-            <p class="team-bio">${escapeHtml(member.bio || "")}</p>
+            ${bioContent}
           </article>
         `;
       })

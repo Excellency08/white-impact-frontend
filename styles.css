@@ -10324,3 +10324,89 @@ body[data-page="our-story"] .report-mock strong {
     padding: 1.35rem;
   }
 }
+
+/* Advisory profile cards */
+body[data-page="our-advisory"] .team-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+body[data-page="our-advisory"] .team-card {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border-radius: 1.25rem;
+  text-align: left;
+}
+
+body[data-page="our-advisory"] .team-photo {
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 0 0 1.1rem;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 18px rgba(0, 26, 77, 0.12);
+}
+
+body[data-page="our-advisory"] .team-card h3 {
+  margin-bottom: 0.35rem;
+  font-size: 1.2rem;
+}
+
+body[data-page="our-advisory"] .team-role {
+  margin: 0;
+  color: #49658f;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.advisor-bio {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 1.15rem;
+}
+
+.advisor-bio summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-primary);
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 700;
+  list-style: none;
+}
+
+.advisor-bio summary::-webkit-details-marker {
+  display: none;
+}
+
+.advisor-bio summary::after {
+  content: "+";
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.advisor-bio[open] summary::after {
+  content: "−";
+}
+
+.advisor-bio .team-bio {
+  margin: 0.75rem 0 0;
+  color: var(--color-gray-600);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+@media (max-width: 900px) {
+  body[data-page="our-advisory"] .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  body[data-page="our-advisory"] .team-grid {
+    grid-template-columns: 1fr;
+  }
+}
