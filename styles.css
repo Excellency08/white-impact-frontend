@@ -10327,15 +10327,15 @@ body[data-page="our-story"] .report-mock strong {
 
 /* Advisory profile cards */
 body[data-page="our-advisory"] .team-grid {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
 }
 
 body[data-page="our-advisory"] .team-card {
   display: grid;
-  grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
+  grid-template-columns: minmax(145px, 200px) minmax(0, 1fr);
   grid-template-rows: auto auto 1fr;
-  column-gap: clamp(1.75rem, 4vw, 4rem);
+  column-gap: clamp(1.25rem, 2.5vw, 2.5rem);
   min-height: 100%;
   align-items: start;
   padding: clamp(1.75rem, 4vw, 3rem);
@@ -10371,48 +10371,27 @@ body[data-page="our-advisory"] .team-role {
   font-weight: 600;
 }
 
-.advisor-bio {
+body[data-page="our-advisory"] .team-bio {
   grid-column: 2;
   grid-row: 3;
   align-self: end;
-  width: 100%;
-  padding-top: 1.15rem;
+  margin: 1.15rem 0 0;
+  padding-top: 1rem;
   border-top: 1px solid rgba(0, 26, 77, 0.12);
-}
-
-.advisor-bio summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--color-primary);
-  cursor: pointer;
-  font-size: 0.88rem;
-  font-weight: 700;
-  list-style: none;
-}
-
-.advisor-bio summary::-webkit-details-marker {
-  display: none;
-}
-
-.advisor-bio summary::after {
-  content: "+";
-  font-size: 1.1rem;
-  line-height: 1;
-}
-
-.advisor-bio[open] summary::after {
-  content: "−";
-}
-
-.advisor-bio .team-bio {
-  margin: 0.75rem 0 0;
   color: var(--color-gray-600);
   font-size: 0.9rem;
   line-height: 1.65;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
 }
 
 @media (max-width: 768px) {
+  body[data-page="our-advisory"] .team-grid {
+    grid-template-columns: 1fr;
+  }
+
   body[data-page="our-advisory"] .team-card {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 1.25rem;
@@ -10427,17 +10406,13 @@ body[data-page="our-advisory"] .team-role {
 
   body[data-page="our-advisory"] .team-card h3,
   body[data-page="our-advisory"] .team-role,
-  .advisor-bio {
+  body[data-page="our-advisory"] .team-bio {
     grid-column: 1;
     grid-row: auto;
   }
 
-  .advisor-bio {
+  body[data-page="our-advisory"] .team-bio {
     align-self: auto;
     padding-top: 1rem;
-  }
-
-  body[data-page="our-advisory"] .team-grid {
-    grid-template-columns: 1fr;
   }
 }
