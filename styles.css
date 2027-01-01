@@ -10334,10 +10334,12 @@ body[data-page="our-advisory"] .team-grid {
 body[data-page="our-advisory"] .team-card {
   display: grid;
   grid-template-columns: minmax(145px, 200px) minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto auto auto;
   column-gap: clamp(1.25rem, 2.5vw, 2.5rem);
-  min-height: 100%;
+  min-height: 0;
+  height: auto;
   align-items: start;
+  align-content: start;
   padding: clamp(1.75rem, 4vw, 3rem);
   border-radius: var(--radius-xl);
   text-align: left;
@@ -10374,13 +10376,14 @@ body[data-page="our-advisory"] .team-role {
 body[data-page="our-advisory"] .team-bio {
   grid-column: 2;
   grid-row: 3;
-  align-self: end;
+  align-self: start;
   margin: 1.15rem 0 0;
   padding-top: 1rem;
   border-top: 1px solid rgba(0, 26, 77, 0.12);
   color: var(--color-gray-600);
   font-size: 0.9rem;
   line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 768px) {
