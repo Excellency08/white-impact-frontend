@@ -10327,44 +10327,57 @@ body[data-page="our-story"] .report-mock strong {
 
 /* Advisory profile cards */
 body[data-page="our-advisory"] .team-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
 }
 
 body[data-page="our-advisory"] .team-card {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: clamp(1.75rem, 4vw, 4rem);
   min-height: 100%;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: clamp(1.25rem, 2vw, 1.75rem);
-  border-radius: 1.25rem;
+  align-items: start;
+  padding: clamp(1.75rem, 4vw, 3rem);
+  border-radius: var(--radius-xl);
   text-align: left;
 }
 
 body[data-page="our-advisory"] .team-photo {
-  width: 5.5rem;
-  height: 5.5rem;
-  margin: 0 0 1.1rem;
+  grid-column: 1;
+  grid-row: 1 / 4;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  margin: 0;
   border: 3px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 6px 18px rgba(0, 26, 77, 0.12);
+  border-radius: calc(var(--radius-xl) - 4px);
+  box-shadow: 0 12px 28px rgba(0, 26, 77, 0.12);
 }
 
 body[data-page="our-advisory"] .team-card h3 {
+  grid-column: 2;
+  grid-row: 1;
   margin-bottom: 0.35rem;
-  font-size: 1.2rem;
+  font-size: clamp(1.55rem, 2.5vw, 2rem);
 }
 
 body[data-page="our-advisory"] .team-role {
+  grid-column: 2;
+  grid-row: 2;
   margin: 0;
   color: #49658f;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 600;
 }
 
 .advisor-bio {
+  grid-column: 2;
+  grid-row: 3;
+  align-self: end;
   width: 100%;
-  margin-top: auto;
   padding-top: 1.15rem;
+  border-top: 1px solid rgba(0, 26, 77, 0.12);
 }
 
 .advisor-bio summary {
@@ -10399,13 +10412,31 @@ body[data-page="our-advisory"] .team-role {
   line-height: 1.65;
 }
 
-@media (max-width: 900px) {
-  body[data-page="our-advisory"] .team-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 768px) {
+  body[data-page="our-advisory"] .team-card {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.25rem;
+    padding: 1.5rem;
   }
-}
 
-@media (max-width: 560px) {
+  body[data-page="our-advisory"] .team-photo {
+    grid-column: 1;
+    grid-row: auto;
+    width: min(100%, 260px);
+  }
+
+  body[data-page="our-advisory"] .team-card h3,
+  body[data-page="our-advisory"] .team-role,
+  .advisor-bio {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .advisor-bio {
+    align-self: auto;
+    padding-top: 1rem;
+  }
+
   body[data-page="our-advisory"] .team-grid {
     grid-template-columns: 1fr;
   }
