@@ -10381,10 +10381,6 @@ body[data-page="our-advisory"] .team-bio {
   color: var(--color-gray-600);
   font-size: 0.9rem;
   line-height: 1.65;
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
 }
 
 @media (max-width: 768px) {
