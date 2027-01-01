@@ -10391,6 +10391,7 @@ body[data-page="our-advisory"] .team-bio {
 .founder-social {
   display: flex;
   flex-wrap: wrap;
+  margin-top: 1rem;
   gap: 0.6rem;
 }
 
@@ -10434,6 +10435,18 @@ body[data-page="our-advisory"] .team-bio {
 body[data-page="our-story"] .founder-content > p:not(.section-kicker) {
   text-align: justify;
   hyphens: auto;
+}
+
+@media (min-width: 769px) {
+  body[data-page="our-story"] .founder-portrait {
+    align-self: stretch;
+  }
+
+  body[data-page="our-story"] .founder-image-frame {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 20rem;
+  }
 }
 
 @media (max-width: 768px) {
